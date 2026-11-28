@@ -8,7 +8,7 @@ APP_DIR="$BUILD_DIR/app"
 INSTALLER="$BUILD_DIR/notion-windows-installer.exe"
 LOCAL_INSTALLER="$BUILD_DIR/inputs/notion-windows-installer.exe"
 
-for required_command in 7z node npm file dpkg-deb; do
+for required_command in 7z node npm file dpkg-deb python3; do
   if ! command -v "$required_command" >/dev/null 2>&1; then
     printf 'Missing required command: %s\n' "$required_command" >&2
     exit 1
@@ -54,7 +54,10 @@ mkdir -p "$BUILD_DIR/payload"
   'resources/app.asar' \
   'resources/app.asar.unpacked/*' \
   'resources/icon-production.png' \
+  'resources/trayIcon.ico' \
   "-o$BUILD_DIR/payload" >/dev/null
+TRAY_RESOURCES="$BUILD_DIR/payload/resources"
+python3 "$PROJECT_ROOT/scripts/build-tray-icons.py" "$TRAY_RESOURCES/trayIcon.ico" "$TRAY_RESOURCES"
 ASAR_FILE="$BUILD_DIR/payload/resources/app.asar"
 if [[ ! -f "$ASAR_FILE" ]]; then
   printf 'Could not find resources/app.asar in the Windows payload.\n' >&2
@@ -178,6 +181,8 @@ while IFS= read -r -d '' DEB_PACKAGE; do
   dpkg-deb --raw-extract "$DEB_PACKAGE" "$PACKAGE_STAGING"
   install -m 0644 "$INSTALLER_ICON" "$PACKAGE_STAGING/opt/Notion/icon.png"
   install -m 0644 "$INSTALLER_ICON" "$PACKAGE_STAGING/opt/Notion/resources/aboutIcon.png"
+  install -m 0644 -t "$PACKAGE_STAGING/opt/Notion/resources" \
+    "$TRAY_RESOURCES/linuxTrayIcon.png" "$TRAY_RESOURCES/linuxTrayIconInverted.png"
   install -m 0755 "$PROJECT_ROOT/launch-notion.sh" "$PACKAGE_STAGING/opt/Notion/notion-launcher"
   DESKTOP_FILE="$(find "$PACKAGE_STAGING/usr/share/applications" -maxdepth 1 -type f -name '*.desktop' -print -quit)"
   if [[ ! -f "$DESKTOP_FILE" ]]; then
@@ -229,6 +234,8 @@ SH
   )
   PATCHED_PACKAGE="$DEB_PACKAGE.patched"
   dpkg-deb --build --root-owner-group "$PACKAGE_STAGING" "$PATCHED_PACKAGE" >/dev/null
+  dpkg-deb --fsys-tarfile "$PATCHED_PACKAGE" | tar -tf - \
+    ./opt/Notion/resources/linuxTrayIcon.png ./opt/Notion/resources/linuxTrayIconInverted.png
   mv -f "$PATCHED_PACKAGE" "$DEB_PACKAGE"
 done < <(printf '%s\0' "$BUILDER_PACKAGE")
 

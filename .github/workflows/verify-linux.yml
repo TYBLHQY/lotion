@@ -32,7 +32,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends \
-            build-essential curl file p7zip-full python3 dpkg-dev \
+            build-essential curl file p7zip-full python3 python3-pil dpkg-dev \
             xvfb xauth xdotool imagemagick libgtk-3-0 libnss3 libasound2 libgbm1
 
       - name: Build Debian package

@@ -39,7 +39,7 @@ const manifest = {
   packaged_asar_sha256: sha(path.join(stage, 'opt/Notion/resources/app.asar')),
   source_commit: child.execFileSync('git', ['rev-parse', 'HEAD'], { cwd: project, encoding: 'utf8' }).trim(),
   source_files: Object.fromEntries(['build.sh', 'launch-notion.sh', 'scripts/patch-notion.cjs',
-    'scripts/write-build-manifest.cjs', 'package-lock.json'].map(file => [file, sha(path.join(project, file))])),
+    'scripts/build-tray-icons.py', 'scripts/write-build-manifest.cjs', 'package-lock.json'].map(file => [file, sha(path.join(project, file))])),
   node_version: process.version,
   patches,
   native_addons: nodes

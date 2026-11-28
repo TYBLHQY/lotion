@@ -9,8 +9,9 @@ or endorsed by Notion.
 
 The build extracts the official Windows installer, rebuilds `better-sqlite3`
 for Linux, and keeps Notion's existing Linux platform paths intact. It patches
-the tray menu to use Electron's Linux context-menu API, adds the missing tray
-icon, starts Electron with GTK's XIM input method to avoid loading the GTK3
+the tray menu to use Electron's Linux context-menu API, generates light and dark
+tray icons from the installer's `resources/trayIcon.ico`, starts Electron with
+GTK's XIM input method to avoid loading the GTK3
 Fcitx module implicated in theme-switch crashes, and asks `electron-builder` to
 create a Debian package. The launcher preserves the normal desktop config path
 and leaves `GTK_THEME` unset, so default browser associations remain available
@@ -42,6 +43,7 @@ installer and application remain subject to their own terms.
 - Node.js 24.19+ and npm
 - Network access to Notion, npm, and Electron's header distribution
 - 7-Zip (`7z`)
+- Pillow for Python 3 (`python3-pil` on Debian and Ubuntu) to convert the tray artwork
 - `file`, to reject a Windows-native SQLite module after the rebuild
 - `dpkg-deb` (for Debian package output)
 - A C/C++ build toolchain and Python, required when rebuilding the native
